@@ -1,0 +1,18 @@
+# MetalLB BGP peering with OPNsense (FRR, AS 65001 on the K8s VLAN, 10.2.5.1).
+# Originally created through the Rancher UI (Dec 2025); adopted into git
+# unchanged. OPNsense's neighbors use keepalive 10 / holddown 30 (TODO #9),
+# and BGP negotiates the lower hold time, so no timers are needed here.
+apiVersion: metallb.io/v1beta2
+kind: BGPPeer
+metadata:
+  name: opnsense.home.lan
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  myASN: 65002
+  peerASN: 65001
+  peerAddress: 10.2.5.1
+  peerPort: 179
+  disableMP: false
+  dualStackAddressFamily: false
