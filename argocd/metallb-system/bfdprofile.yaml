@@ -1,0 +1,19 @@
+# BFD for the MetalLB <-> OPNsense BGP sessions (bgppeer.yaml).
+# 1000 ms x 3 = ~3 s failure detection; conservative on purpose because all
+# peers are Proxmox VMs. OPNsense side: Routing > BFD enabled with the three
+# k8s nodes as neighbors, and BFD ticked on each BGP neighbor.
+apiVersion: metallb.io/v1beta1
+kind: BFDProfile
+metadata:
+  name: opnsense-bfd
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    # before bgppeer.yaml references it
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  receiveInterval: 1000
+  transmitInterval: 1000
+  detectMultiplier: 3
+  echoMode: false
+  passiveMode: false
