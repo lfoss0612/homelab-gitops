@@ -6,7 +6,7 @@ metadata:
   name: metallb-address-pool
   namespace: metallb-system
   annotations:
-    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true,ServerSideApply=true
 spec:
   addresses:
     - 10.2.6.0/24
