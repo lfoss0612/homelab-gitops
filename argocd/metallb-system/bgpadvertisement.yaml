@@ -1,0 +1,14 @@
+# Advertise every LoadBalancer IP from the pool as a /32 to all BGP peers.
+# Originally created through the Rancher UI (Dec 2025); adopted into git unchanged.
+apiVersion: metallb.io/v1beta1
+kind: BGPAdvertisement
+metadata:
+  name: bgp-adv
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  aggregationLength: 32
+  aggregationLengthV6: 128
+  ipAddressPools:
+    - metallb-address-pool

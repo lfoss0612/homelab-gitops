@@ -1,0 +1,14 @@
+# LoadBalancer IP pool, advertised to OPNsense as /32s over BGP (bgpadvertisement.yaml).
+# Originally created through the Rancher UI (Dec 2025); adopted into git unchanged.
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: metallb-address-pool
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  addresses:
+    - 10.2.6.0/24
+  autoAssign: true
+  avoidBuggyIPs: false
