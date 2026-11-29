@@ -21,7 +21,8 @@ spec:
         - name: prometheus.serviceAccount
           value: rancher-monitoring-prometheus
     repoURL: https://metallb.github.io/metallb
-    targetRevision: '*'
+    # Pinned 2026-11-29 to the version already running; bump deliberately.
+    targetRevision: 0.16.2
   syncPolicy:
     automated:
       prune: true
