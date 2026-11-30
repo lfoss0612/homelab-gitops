@@ -12,8 +12,9 @@
 # Bump the pin past that fix AND switch to --stateful, which spawns one
 # child per session instead of per request - both less leaky and far
 # faster (no repeated interpreter cold-start on every call). sessionTimeout
-# matches upstream's own stateful default (30min) explicitly rather than
-# relying on it.
+# is 5min, not upstream's 30min stateful default: each idle session keeps an
+# ~80MB Python child alive until it expires, and at 30min a burst of LiteLLM
+# sessions OOMKilled the pod (3x on 2026-11-29).
 FROM node:22-slim
 
 RUN apt-get update \
@@ -35,6 +36,6 @@ CMD ["supergateway", \
      "--stdio", "opnsense-mcp", \
      "--outputTransport", "streamableHttp", \
      "--stateful", \
-     "--sessionTimeout", "1800000", \
+     "--sessionTimeout", "300000", \
      "--port", "8080", \
      "--healthEndpoint", "/healthz"]
