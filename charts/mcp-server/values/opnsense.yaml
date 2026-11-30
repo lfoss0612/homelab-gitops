@@ -29,3 +29,13 @@ ingress:
 # Wrapper images serve /healthz via supergateway.
 probes:
   enabled: true
+
+# supergateway (~96MB) plus one opnsense-mcp Python child (~80MB) per live
+# session. The chart default 512Mi only fit ~5 concurrent sessions, and the pod
+# was OOMKilled 3x on 2026-11-29 (24h peak 503Mi). 1Gi fits ~11.
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 1Gi
