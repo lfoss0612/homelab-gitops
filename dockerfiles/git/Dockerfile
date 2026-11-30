@@ -23,13 +23,20 @@
 # not defined"). NodeSource's setup script gets a current LTS instead,
 # same fix this fleet already uses elsewhere for the same Debian-nodejs-
 # too-old problem (see homelab-ansible's nodesource-repo.yml bootstrap).
+#
+# supergateway's default "stateless" stdio<->streamableHttp mode spawns a
+# brand-new stdio child for every request and never reaps it, so the pod
+# OOMKills against its 512Mi limit (supercorp-ai/supergateway#108, fixed
+# by #187 in the 4.x line only). Pinned to 4 with --stateful: one child per
+# session instead of per request. sessionTimeout is 5min (as opnsense), not
+# upstream's 30min, so idle sessions' children are reaped quickly.
 FROM mcp/git:latest
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
     && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
-RUN npm install -g supergateway@3 && npm cache clean --force
+RUN npm install -g supergateway@4 && npm cache clean --force
 
 RUN chown -R 10001:10001 /app /root
 
@@ -40,5 +47,7 @@ ENTRYPOINT []
 CMD ["supergateway", \
      "--stdio", "mcp-server-git", \
      "--outputTransport", "streamableHttp", \
+     "--stateful", \
+     "--sessionTimeout", "300000", \
      "--port", "8080", \
      "--healthEndpoint", "/healthz"]

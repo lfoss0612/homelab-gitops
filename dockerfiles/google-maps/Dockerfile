@@ -1,9 +1,16 @@
 # Official modelcontextprotocol/servers Google Maps server (mcp/google-maps,
 # stdio, node:22-alpine based), bridged to streamable HTTP via supergateway.
 # Base image already has node+npm.
+#
+# supergateway's default "stateless" stdio<->streamableHttp mode spawns a
+# brand-new stdio child for every request and never reaps it, so the pod
+# OOMKills against its 512Mi limit (supercorp-ai/supergateway#108, fixed
+# by #187 in the 4.x line only). Pinned to 4 with --stateful: one child per
+# session instead of per request. sessionTimeout is 5min (as opnsense), not
+# upstream's 30min, so idle sessions' children are reaped quickly.
 FROM mcp/google-maps:latest
 
-RUN npm install -g supergateway@3 && npm cache clean --force
+RUN npm install -g supergateway@4 && npm cache clean --force
 
 # Chart forces runAsUser/runAsGroup 10001 regardless of this image's own
 # user, so files just need to be owned by that uid, not any named user.
@@ -16,5 +23,7 @@ ENTRYPOINT []
 CMD ["supergateway", \
      "--stdio", "node dist/index.js", \
      "--outputTransport", "streamableHttp", \
+     "--stateful", \
+     "--sessionTimeout", "300000", \
      "--port", "8080", \
      "--healthEndpoint", "/healthz"]
