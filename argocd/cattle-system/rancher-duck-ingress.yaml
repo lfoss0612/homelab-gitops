@@ -1,0 +1,36 @@
+# Second Ingress so Rancher answers on its duckdns name as well as
+# rancher.home.lan.
+#
+# Why this exists: Rancher's server-url (and fleet's apiServerURL) is
+# https://rancher.fosshomelab.duckdns.org, but the chart-managed Ingress in
+# rancher.yaml only has a rule for `hostname` (rancher.home.lan), so the
+# duckdns name 404'd at ingress-nginx.
+#
+# Traffic path: OPNsense HAProxy (be-rancher) terminates TLS with the
+# *.fosshomelab.duckdns.org ACME cert, then connects to ingress-nginx on
+# 10.2.5.2/.3/.4:443 with ssl on, no SNI, and verify off. nginx therefore
+# routes on the Host header, so no TLS block is needed here.
+#
+# This is a separate object rather than a chart value, so Rancher chart
+# upgrades never touch it. Access from outside LAN/VPN is denied at the
+# HAProxy frontend (customOptions deny for rancher.fosshomelab.duckdns.org).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rancher-duck
+  namespace: cattle-system
+  labels:
+    app: rancher
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: rancher.fosshomelab.duckdns.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rancher
+                port:
+                  number: 80
