@@ -65,6 +65,13 @@ spec:
         # the subchart directly even though rancher-monitoring's own default
         # values.yaml doesn't document a resources passthrough for it.
         prometheus-adapter:
+          # Disabled 2026-12-02: nothing consumes custom.metrics.k8s.io (zero
+          # HPAs, no KEDA), yet the pod sat pinned at its 500m CPU cap and its
+          # discovery calls were timing out ("http: Handler timeout") while
+          # k8s-master (on pve) ran pve at 83-87C. Re-enable by flipping this
+          # to true if custom-metrics autoscaling is ever adopted; the
+          # logLevel/resources settings below are kept for that case.
+          enabled: false
           # Surfaced 2026-09-27, same day as the memory fix above but a CPU
           # investigation: pve's new CPU-temperature monitoring (see
           # homelab-ansible/docs/cpu-temp-monitoring.md) showed pve.home.lan
