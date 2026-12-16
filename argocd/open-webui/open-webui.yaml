@@ -70,16 +70,24 @@ spec:
         - forceString: true
           name: ollama.extraEnv[3].value
           value: q8_0
+        # 2026-12-16, after k8s-worker-2 stalled for ~10 min following a
+        # qwen3.5:35b load (23.9 GB against ~17 GB of free VRAM, so the rest
+        # spills to host RAM in a 16-24 GB VM): MAX_LOADED_MODELS 2 -> 1, so
+        # a second model can't stack its host-side buffers on top of the
+        # first (the comment above always said "one model resident"), and
+        # KEEP_ALIVE 30m -> 10m, so a model that did spill gives its host RAM
+        # back sooner. The hard stop is the 8Gi memory limit further down:
+        # a load that outgrows it is OOM-killed inside this container.
         - name: ollama.extraEnv[4].name
           value: OLLAMA_MAX_LOADED_MODELS
         - forceString: true
           name: ollama.extraEnv[4].value
-          value: "2"
+          value: "1"
         - name: ollama.extraEnv[5].name
           value: OLLAMA_KEEP_ALIVE
         - forceString: true
           name: ollama.extraEnv[5].value
-          value: "30m"
+          value: "10m"
         # Resource limits: host VM (pve-ai/k8s-worker-2) was cut from 48GB to
         # 16GB after repeated OOM-driven host freezes on 2026-09-26/27 (see
         # homelab-ansible host_vars/pve-ai.home.lan.yml and Claude memory
