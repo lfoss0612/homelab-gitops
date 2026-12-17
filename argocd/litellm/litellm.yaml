@@ -246,6 +246,21 @@ spec:
               auth_type: bearer_token
               auth_value: os.environ/POSTMAN_API_KEY
               description: Postman workspaces, collections and APIs (hosted)
+        # Bundled Bitnami postgresql subchart (db.deployStandalone): same
+        # rule as the litellm pod below, see the nodeAffinity note there.
+        # Setting primary.affinity replaces the subchart's soft
+        # podAntiAffinityPreset, which does nothing for a single replica.
+        # Its PVC is Longhorn, so the volume follows the pod to another node.
+        postgresql:
+          primary:
+            affinity:
+              nodeAffinity:
+                requiredDuringSchedulingIgnoredDuringExecution:
+                  nodeSelectorTerms:
+                    - matchExpressions:
+                        - key: kubernetes.io/hostname
+                          operator: NotIn
+                          values: ["k8s-worker-2.home.lan"]
         resources:
           requests:
             memory: 1536Mi
@@ -266,7 +281,25 @@ spec:
         # matches same-namespace pods by default, and these three charts
         # each live in a different namespace (cattle-system, litellm,
         # cattle-monitoring-system).
+        #
+        # nodeAffinity added 2026-12-16: never on k8s-worker-2 (the RTX 5090
+        # node). At 23:15 UTC a qwen3.5:35b request (23.9 GB, only ~17 GB of
+        # GPU free beside vLLM's 0.45 share) was followed by k8s-worker-2
+        # going unresponsive for ~10 min, and LiteLLM returned 503
+        # no_db_connection the whole time because its database stopped with
+        # the node. The gateway and its Postgres must outlive a stall on the
+        # GPU node they route to. Required, not preferred: k8s-master and
+        # k8s-worker remain, and a soft rule lets the scheduler drift back
+        # onto the node with the most free requests. The chart applies this
+        # same `affinity` to the migrations Job.
         affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: NotIn
+                      values: ["k8s-worker-2.home.lan"]
           podAntiAffinity:
             preferredDuringSchedulingIgnoredDuringExecution:
               - weight: 100

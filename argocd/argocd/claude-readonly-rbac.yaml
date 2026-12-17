@@ -1,0 +1,86 @@
+# Read-only Kubernetes access for Claude (the `claude` OS account on the
+# desktop and on k8s-master), so diagnostics can read pods, events and node
+# state instead of guessing from Zabbix and dmesg. Prompted 2026-12-16: a
+# k8s-worker-2 stall took LiteLLM down and nobody without Lester's admin
+# kubeconfig could see which pods were where.
+#
+# These objects used to be created imperatively by homelab-ansible's
+# playbooks/claude-readonly-kubeconfig.yml (kubectl apply on k8s-master).
+# They live here now, under the same names, so Argo CD owns them and that
+# playbook only reads the token and writes kubeconfigs. Names are unchanged,
+# so if the playbook already created them Argo CD adopts them as they are.
+#
+# No credential is committed. The Secret below is a request: Kubernetes'
+# token controller fills in `token` and `ca.crt` after it is created (1.24+
+# no longer does this automatically for ServiceAccounts). prune is false on
+# the platform tree, so deleting this file does not revoke access: delete the
+# Secret (or the binding) in the cluster as well.
+#
+# Scope: the built-in `view` ClusterRole (read-only, cluster-wide, no
+# Secrets, no exec, no port-forward) plus a few cluster-scoped reads that
+# `view` leaves out but node and storage diagnostics need.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: claude-readonly
+  namespace: kube-system
+---
+apiVersion: v1
+kind: Secret
+type: kubernetes.io/service-account-token
+metadata:
+  name: claude-readonly-token
+  namespace: kube-system
+  annotations:
+    kubernetes.io/service-account.name: claude-readonly
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: claude-readonly-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: claude-readonly
+    namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: claude-readonly-extra
+rules:
+  # `view` has no cluster-scoped objects, so `kubectl get nodes` and
+  # `kubectl describe node` (allocations, conditions, taints) would be 403.
+  - apiGroups: [""]
+    resources: ["nodes", "persistentvolumes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["storage.k8s.io"]
+    resources: ["storageclasses", "volumeattachments"]
+    verbs: ["get", "list", "watch"]
+  # `kubectl top pods/nodes` (RKE2 ships metrics-server).
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods", "nodes"]
+    verbs: ["get", "list"]
+  # Longhorn volume, replica and node state, and Argo CD app status.
+  - apiGroups: ["longhorn.io"]
+    resources: ["volumes", "replicas", "engines", "nodes", "backups"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications", "appprojects"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: claude-readonly-extra
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: claude-readonly-extra
+subjects:
+  - kind: ServiceAccount
+    name: claude-readonly
+    namespace: kube-system
