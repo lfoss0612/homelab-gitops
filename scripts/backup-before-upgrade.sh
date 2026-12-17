@@ -37,8 +37,9 @@
 #
 # Environment:
 #   ETCD_SAVE_CMD  command that takes the etcd snapshot; the token LABEL is replaced by pre-<label>.
-#                  Default goes through the homelab-ansible wrapper in the sibling checkout:
-#                  ../homelab-ansible/scripts/ansible-on-cockpit.sh adhoc k8s-master.home.lan ...
+#                  There is no default: the claude-ansible wrapper has had no ad-hoc command since
+#                  2026-12-07. For an RKE2 upgrade, pass -e rke2_etcd_save=true to rke2-node-upgrade.yml
+#                  (homelab-ansible), which takes the snapshot itself.
 #   KUBECONFIG     as usual.
 #
 # Exit status is 0 only if everything requested succeeded. Nothing here deletes anything.
@@ -230,9 +231,14 @@ else
   echo "   could not read etcd snapshots"
 fi
 if [ "$etcd_save" -eq 1 ]; then
-  cmd="${ETCD_SAVE_CMD:-$ansible_repo/scripts/ansible-on-cockpit.sh adhoc k8s-master.home.lan -m command -a \"/usr/local/bin/rke2 etcd-snapshot save --name LABEL\"}"
+  cmd="${ETCD_SAVE_CMD:-}"
   cmd="${cmd//LABEL/pre-$label}"
-  if [ "$apply" -eq 1 ]; then
+  if [ -z "$cmd" ]; then
+    echo "   no ETCD_SAVE_CMD set: the wrapper has no ad-hoc command. Take the snapshot with"
+    echo "   rke2-node-upgrade.yml -e rke2_etcd_save=true (homelab-ansible), or run on k8s-master:"
+    echo "   sudo rke2 etcd-snapshot save --name pre-$label"
+    summary+=("etcd: NOT taken (no ETCD_SAVE_CMD)"); [ "$apply" -eq 1 ] && status=1
+  elif [ "$apply" -eq 1 ]; then
     echo "   taking pre-$label"
     if eval "$cmd" >/tmp/etcd-save.$$ 2>&1; then
       for _ in $(seq 1 12); do
