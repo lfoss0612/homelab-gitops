@@ -73,6 +73,9 @@ spec:
       kind: '*'
   sourceRepos:
     - https://charts.rancher.io
+    # charts.rancher.io's index now points here (OCI); rancher-webhook and
+    # rancher-monitoring(-crd) pull from it directly, see their manifests.
+    - registry.suse.com/rancher/catalog
     # added: repos used by apps in this project but missing from the whitelist
     # (rancher showed sync status Unknown because of this)
     - https://releases.rancher.com/server-charts/latest

@@ -135,7 +135,9 @@ def main():
         resolved = (a.get("status", {}).get("sync", {}) or {}).get("revision", "")
         cur = target if re.match(r"^v?\d", target or "") else resolved
         try:
-            if repo.startswith("http"):
+            if repo == "registry.suse.com/rancher/catalog":  # same charts, listed by the charts.rancher.io index
+                new, appv, home = latest_http("https://charts.rancher.io", chart, helm_env, aliases)
+            elif repo.startswith("http"):
                 new, appv, home = latest_http(repo, chart, helm_env, aliases)
             else:
                 new, appv, home = latest_oci(repo, chart)

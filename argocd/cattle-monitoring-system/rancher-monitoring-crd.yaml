@@ -18,5 +18,9 @@ spec:
     # leaving the app Unknown. The same chart version is published on the Helm
     # repo rancher-monitoring already uses; dry-run showed identical CRD content.
     chart: rancher-monitoring-crd
-    repoURL: https://charts.rancher.io
+    # Helm 4 (Argo CD 3.6) refuses charts.rancher.io for these: its index now
+    # points at OCI tags with "_" for "+", and `helm pull --repo` then fails
+    # "chart reference and version mismatch: X+upY is not X_upY". Pulling the
+    # same OCI artifact directly works (helm maps "+" to "_" itself).
+    repoURL: registry.suse.com/rancher/catalog
     targetRevision: 110.0.3+up80.9.1-rancher.24
