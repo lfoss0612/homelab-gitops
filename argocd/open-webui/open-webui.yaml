@@ -96,10 +96,27 @@ spec:
         # cover CPU-offloaded layers - sized well under the new VM ceiling so
         # a runaway container gets cleanly OOM-killed instead of starving the
         # host again.
+        #
+        # 2026-12-17: limit 8Gi -> 6Gi, request 2Gi -> 1Gi. kubelet on
+        # k8s-worker-2 reports only ~8.3GiB Capacity (VM 100 balloons between
+        # an 8G floor and a 24G ceiling, see homelab-ansible
+        # host_vars/pve-ai.home.lan.yml), so an 8Gi limit let ollama alone
+        # fill the node, and the kernel OOM-killed open-webui-0 (no limit) as
+        # collateral (last: 2026-12-16 23:49Z, 6 restarts in 2 days). Idle
+        # ollama uses ~170Mi; the request drop frees room for open-webui's
+        # own request below, which pins it to this GPU node by affinity and
+        # would otherwise not schedule (node requests were at 99%).
         - name: ollama.resources.requests.memory
-          value: 2Gi
+          value: 1Gi
         - name: ollama.resources.limits.memory
-          value: 8Gi
+          value: 6Gi
+        # Main open-webui container: had no requests/limits at all, so the
+        # scheduler didn't count it and it was the first thing the kernel
+        # killed under node memory pressure. ~700Mi steady state.
+        - name: resources.requests.memory
+          value: 768Mi
+        - name: resources.limits.memory
+          value: 2Gi
         - name: runtimeClassName
           value: nvidia
         - name: replicaCount
