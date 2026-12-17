@@ -96,8 +96,11 @@ spec:
         # cover CPU-offloaded layers - sized well under the new VM ceiling so
         # a runaway container gets cleanly OOM-killed instead of starving the
         # host again.
+        # Request 2Gi -> 1Gi (2026-12-17): idle ollama uses ~170Mi, and k8s-worker-2's
+        # memory requests were at 99%, so open-webui's own request below would not
+        # schedule (it is pinned to this GPU node) without the room.
         - name: ollama.resources.requests.memory
-          value: 2Gi
+          value: 1Gi
         # 2026-12-17: 8Gi -> 6Gi. k8s-worker-2 has ~8.3 GiB of RAM at the moment
         # (pve-ai balloon floor 8192 MiB, see homelab-ansible host_vars), so an
         # 8Gi limit is the whole node: a big model load pushed the node into
@@ -110,7 +113,7 @@ spec:
         # the scheduler did not count it and the kernel picked it first. Observed
         # use is ~700Mi.
         - name: resources.requests.memory
-          value: 1Gi
+          value: 768Mi
         - name: resources.limits.memory
           value: 2Gi
         - name: runtimeClassName
