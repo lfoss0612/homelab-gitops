@@ -16,6 +16,7 @@ Tiers say the order to upgrade in and how much ceremony to use:
 
 | App | Tier | Care |
 |---|---|---|
+| `mcp-kubernetes` | 1 | OCI chart (ghcr.io); 0.1.3 to 0.2.0 was a plain image tag change (templates identical). Binds the `edit` ClusterRole read/write: check `mcp-k8s` pod is Ready and LiteLLM still lists its tools |
 | `pgadmin` | 1 | `*` target revision: the live version is the one Argo resolved; pin it when bumping |
 | `zabbix-proxy-agent` | 1 | Check the agent still reports to the proxy afterwards |
 | `metal` | 2 | `*` target revision, as above. Check the IPAddressPool and L2Advertisement survive |
