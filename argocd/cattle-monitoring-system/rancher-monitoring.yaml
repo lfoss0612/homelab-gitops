@@ -194,7 +194,11 @@ spec:
               # YugabyteDB dashboard lives in dashboard-yugabytedb.yaml
               # instead (hand-patched copy of gnetId 12528; the stock
               # version's job picker had no filter/default and read empty).
-    repoURL: https://charts.rancher.io
+    # Helm 4 (Argo CD 3.6) refuses charts.rancher.io for these: its index now
+    # points at OCI tags with "_" for "+", and `helm pull --repo` then fails
+    # "chart reference and version mismatch: X+upY is not X_upY". Pulling the
+    # same OCI artifact directly works (helm maps "+" to "_" itself).
+    repoURL: registry.suse.com/rancher/catalog
     # 2026-09-20: was 109.0.2+up80.9.1-rancher.8, which charts.rancher.io no
     # longer serves (removed from the index, tarball 404), so every sync failed
     # with "chart ... not found". 109.0.1 has the same upstream (80.9.1) and the

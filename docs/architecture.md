@@ -58,7 +58,7 @@ flowchart TD
 | `platform-langflow` | `langflow` | langflow-ide | ai | `langflow-ide` @ langflow-ai.github.io/langflow-helm-charts |
 | `platform-open-webui` | `open-webui` | open-webui | ai | `open-webui` @ helm.openwebui.com |
 | `platform-cattle-system` | `cattle-system` | rancher | system | `rancher` @ releases.rancher.com/server-charts/latest |
-| `platform-cattle-monitoring-system` | `cattle-monitoring-system` | rancher-monitoring, rancher-monitoring-crd | system | `rancher-monitoring` @ charts.rancher.io; crd @ github.com/rancher/charts |
+| `platform-cattle-monitoring-system` | `cattle-monitoring-system` | rancher-monitoring, rancher-monitoring-crd | system | `rancher-monitoring` and crd @ registry.suse.com/rancher/catalog (OCI; listed by charts.rancher.io) |
 | `platform-yugabytedb` | `yugabytedb` | yugabyte, pgadmin | yugabyte | `yugabyte` @ charts.yugabyte.com; `pgadmin4` @ helm.runix.net |
 
 Each wrapper and the root use `syncPolicy.automated` with `prune: false` and

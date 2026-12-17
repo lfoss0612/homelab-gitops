@@ -23,7 +23,11 @@ spec:
           value: "true"
         - name: priorityClassName
           value: rancher-critical
-    repoURL: https://charts.rancher.io
+    # Helm 4 (Argo CD 3.6) refuses charts.rancher.io for these: its index now
+    # points at OCI tags with "_" for "+", and `helm pull --repo` then fails
+    # "chart reference and version mismatch: X+upY is not X_upY". Pulling the
+    # same OCI artifact directly works (helm maps "+" to "_" itself).
+    repoURL: registry.suse.com/rancher/catalog
     targetRevision: 110.0.4+up0.11.4
   syncPolicy:
     automated:
