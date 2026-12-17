@@ -1,6 +1,7 @@
 # Serves Qwen3-8B on the RTX 5090 (one time-slicing replica) via the local
 # charts/vllm wrapper chart. Model/tuning defaults live in the chart's
-# values.yaml; litellm reaches it at http://vllm.vllm.svc.cluster.local:8000/v1.
+# values.yaml. Parked at 0 replicas so Ollama has the GPU; litellm's qwen3-8b
+# now runs on Ollama, so nothing routes here while it is scaled down.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

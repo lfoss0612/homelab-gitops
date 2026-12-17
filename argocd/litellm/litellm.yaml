@@ -30,15 +30,18 @@ spec:
           value: /
         - name: ingress.hosts[0].paths[0].pathType
           value: ImplementationSpecific
-        # Local vLLM server (argocd/vllm/, chart charts/vllm) serving Qwen3-8B.
-        # "hosted_vllm/" routes through LiteLLM's vLLM provider; the suffix must
-        # match vllm's --served-model-name.
+        # qwen3-8b is served by the in-cluster Ollama (open-webui namespace),
+        # not vLLM: vLLM (argocd/vllm/) is deliberately scaled to 0 so Ollama
+        # has the whole RTX 5090 (Lester, 2026-12-17). "ollama_chat/" is the
+        # provider chat/agent clients need (not "ollama/"); the suffix is the
+        # Ollama tag, which must be pulled (`qwen3:8b`) or LiteLLM returns
+        # "model not found".
         - name: proxy_config.model_list[0].model_name
           value: qwen3-8b
         - name: proxy_config.model_list[0].litellm_params.model
-          value: hosted_vllm/qwen3-8b
+          value: ollama_chat/qwen3:8b
         - name: proxy_config.model_list[0].litellm_params.api_base
-          value: http://vllm.vllm.svc.cluster.local:8000/v1
+          value: http://open-webui-ollama.open-webui.svc.cluster.local:11434
         - name: proxy_config.general_settings.store_model_in_db
           value: "True"
         # Disable the shared static UI login (UI_USERNAME/UI_PASSWORD, or the
