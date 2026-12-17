@@ -98,8 +98,21 @@ spec:
         # host again.
         - name: ollama.resources.requests.memory
           value: 2Gi
+        # 2026-12-17: 8Gi -> 6Gi. k8s-worker-2 has ~8.3 GiB of RAM at the moment
+        # (pve-ai balloon floor 8192 MiB, see homelab-ansible host_vars), so an
+        # 8Gi limit is the whole node: a big model load pushed the node into
+        # the kernel OOM killer, which took out the unlimited open-webui-0
+        # (OOMKilled, exit 137, 2026-12-16 23:49 UTC) rather than ollama.
+        # 6Gi keeps ollama's own OOM kill ahead of the node's.
         - name: ollama.resources.limits.memory
-          value: 8Gi
+          value: 6Gi
+        # open-webui itself (the StatefulSet): it had no requests or limits, so
+        # the scheduler did not count it and the kernel picked it first. Observed
+        # use is ~700Mi.
+        - name: resources.requests.memory
+          value: 1Gi
+        - name: resources.limits.memory
+          value: 2Gi
         - name: runtimeClassName
           value: nvidia
         - name: replicaCount
