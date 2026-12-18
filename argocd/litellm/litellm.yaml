@@ -54,6 +54,13 @@ spec:
           value: masterkey
         - name: service.type
           value: LoadBalancer
+        # App image ahead of the chart (2026-12-18): the newest litellm-helm chart on
+        # ghcr is still 1.110.4, the app is at 1.114.0. image.tag drives both the
+        # proxy Deployment and the migrations Job (Argo PreSync hook), so the schema
+        # migration runs with the new code before the proxy rolls. Drop this when
+        # the chart catches up and set targetRevision instead.
+        - name: image.tag
+          value: "1.114.0"
         - name: postgresql.image.registry
           value: docker.io
         - name: postgresql.image.repository
