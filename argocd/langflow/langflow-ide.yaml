@@ -47,6 +47,17 @@ spec:
                   secretKeyRef:
                     name: langflow-superuser
                     key: password
+              # Stable Fernet key for encrypting saved API keys and global
+              # variables. Without it langflow generates one per container, and
+              # 1.14 logs "Fernet key must be 32 url-safe base64-encoded bytes"
+              # at startup. Secret is created out-of-band (kubectl), not in git:
+              #   kubectl -n langflow create secret generic langflow-secret-key \
+              #     --from-literal=key="$(python3 -c 'import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
+              - name: LANGFLOW_SECRET_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: langflow-secret-key
+                    key: key
           frontend:
             image:
               tag: "1.14.1"
