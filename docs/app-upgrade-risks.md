@@ -31,7 +31,7 @@ Tiers say the order to upgrade in and how much ceremony to use:
 | `gpu-operator` | 3 | After a driver or kernel change run `nvidia-smi` and check the operator pods and Ollama |
 | `rancher` | 3 | Read the notes for removed ServiceAccounts and bundled charts it takes over; watch the per-node pod limit for a burst of helm-operation pods |
 | `longhorn` | 3 | Backups first. The engine upgrade comes after the chart: `scripts/longhorn-engine-upgrade.sh` |
-| `yugabyte` | 3 | Logical dump first (`--ysql-dump`); StatefulSet selectors are immutable (`--cascade=orphan` delete) |
+| `yugabyte` | 3 | Logical dump first (`--ysql-dump`) plus the yugabytedb Longhorn backups; StatefulSet selectors are immutable (`--cascade=orphan` delete). RF=1, so every rollout is downtime for Open WebUI and the other YSQL users. A new release line needs `yb-admin finalize_upgrade` (promote AutoFlags + upgrade YSQL) after a soak; rollback is only possible before that. 2026.1+ charts default to non-root (uid 10001): we pin root in the values until a deliberate migration |
 | `mongodb` | 3 | Paused (replicas 0) while MongoDB 8 cannot run on kernel 6.19 or newer; do not unpause by accident |
 | `argocd` | 4 | Export first (`--argocd-export`) and upgrade last; the UI drops while it restarts; keep NetworkPolicies off |
 

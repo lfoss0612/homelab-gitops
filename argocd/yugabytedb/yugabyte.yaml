@@ -21,6 +21,18 @@ spec:
         - name: master.gflags.master_enable_universe_uuid_heartbeat_check
           value: "false"
       values: |
+        # 2026.1 runs YB-Master/TServer as uid 10001 by default (image USER plus chart
+        # podSecurityContext, fsGroup 10001 and a data-dir-init that copies pg_data to
+        # the new owner). Our data dirs are root-owned since 2024. Pinned to root with
+        # no fsGroup so this upgrade changes only the DB version; the non-root
+        # migration is a separate, later change with its own backup. Upstream: setting
+        # podSecurityContext.enabled=false is not enough (the image itself is non-root).
+        podSecurityContext:
+          enabled: true
+          runAsNonRoot: false
+          runAsUser: 0
+          runAsGroup: 0
+          fsGroup: null
         serviceEndpoints:
           - name: "yb-master-ui"
             type: LoadBalancer
@@ -66,7 +78,11 @@ spec:
     # `--cascade=orphan` (pods and PVCs keep running) for Argo to recreate them.
     # Then: yb-admin promote_auto_flags and upgrade_ysql. Longhorn backups of all
     # four volumes were taken first.
-    targetRevision: 2025.2.9
+    # 2026-12-18: 2025.2.9 -> 2026.1.3 (image 2026.1.3.3-b3). Direct path: from 2025.2.6+
+    # only 2026.1.2.0 or later is allowed. Same YSQL major (PG15), so no pg_upgrade.
+    # After the rollout the upgrade must be finalized by hand (yb-admin
+    # finalize_upgrade); until then rollback to 2025.2.9 is still possible.
+    targetRevision: 2026.1.3
   # 2026-11-24: homelab-ansible fleet-reboot.yml scales yb-tserver and yb-master to 0 before it drains a
   # node that hosts them (their PDBs allow 0 disruptions, so a graceful drain can never succeed) and back
   # to 1 afterwards. Without this, selfHeal would put the replicas back mid-reboot.
