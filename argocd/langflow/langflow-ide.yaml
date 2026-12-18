@@ -47,6 +47,20 @@ spec:
                   secretKeyRef:
                     name: langflow-superuser
                     key: password
+              # 2026-12-18: 1.14.1 logged "Fernet key must be 32 url-safe base64-encoded
+              # bytes" at startup (MCP server auto-register failed): the generated key was
+              # unusable. A fixed key from an out-of-band Secret also keeps saved API keys
+              # and global variables decryptable across pod restarts. Create it with:
+              #   kubectl -n langflow create secret generic langflow-secret-key \
+              #     --from-literal=key="$(python3 -c 'import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
+              # optional: true so a missing Secret leaves Langflow as it was instead of
+              # blocking the pod in CreateContainerConfigError.
+              - name: LANGFLOW_SECRET_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: langflow-secret-key
+                    key: key
+                    optional: true
           frontend:
             image:
               tag: "1.14.1"
