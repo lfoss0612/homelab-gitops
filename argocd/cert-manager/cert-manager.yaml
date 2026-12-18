@@ -26,7 +26,10 @@ spec:
         - name: crds.keep
           value: "true"
     repoURL: https://charts.jetstack.io
-    targetRevision: v1.21.3
+    # 2026-12-18: v1.21.3 -> v1.22.0. CRDs change (three over 200 KB, covered by
+    # ServerSideApply below). Our Certificates use the default RSA key, so the ECDSA
+    # P-384 default and the ECDSA/Ed25519 key-usage change do not apply.
+    targetRevision: v1.22.0
   syncPolicy:
     # Manual sync (no `automated`), as before. ServerSideApply is required:
     # the Challenge, Issuer and ClusterIssuer CRDs are > 262144 bytes, which
