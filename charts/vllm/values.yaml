@@ -8,7 +8,7 @@ replicaCount: 1
 
 image:
   repository: vllm/vllm-openai
-  tag: v0.28.0
+  tag: v0.35.0
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -42,6 +42,11 @@ extraArgs:
   # this chart was actually budgeted against, rather than letting the
   # upstream default silently change memory assumptions on the next scale-up.
   - --max-num-batched-tokens=8192
+  # v0.34.0 turned on the extensible KV cache by default: it sizes the cache from
+  # GPU memory actually free after warmup instead of from gpuMemoryUtilization.
+  # On this time-sliced RTX 5090 "free" depends on what ollama/comfyui hold at
+  # that moment, so keep the fixed 0.45 budget above as the only sizing rule.
+  - --no-enable-extensible-kv-cache
 
 # Name of a pre-existing Secret (created out-of-band, not in git) with a
 # HUGGING_FACE_HUB_TOKEN key. Only needed for gated models; Qwen is ungated.
