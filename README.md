@@ -76,8 +76,9 @@ Notes:
   `charts/vllm` wrapper chart: `vllm/vllm-openai` serving Qwen3-8B on the
   RTX 5090 (one time-slicing replica, `gpu-memory-utilization 0.60` since the
   GPU is shared with comfyui), with a Longhorn PVC caching the model download.
-  `litellm` exposes it as model `qwen3-8b` via
-  `http://vllm.vllm.svc.cluster.local:8000/v1`. No secret needed (Qwen is
+  **Parked at 0 replicas** (scaled in Rancher; Argo ignores `/spec/replicas`)
+  so Ollama has the whole GPU. `litellm`'s `qwen3-8b` is served by Ollama
+  (`ollama_chat/qwen3:8b`) instead, not by this app. No secret needed (Qwen is
   ungated); for gated models create a Secret with `HUGGING_FACE_HUB_TOKEN` and
   set `existingSecret`.
 - `postgrest` still lives in `argocd/pending/` and is **not** synced from git:
