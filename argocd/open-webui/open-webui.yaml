@@ -151,7 +151,12 @@ spec:
     # is the `openwebui` database on Yugabyte (DATABASE_URL from the open-webui-db
     # secret), which the app migrates forward on first start, one-way: a logical
     # ysql_dump and Longhorn backups were taken first (schema was 42e2978c7933).
-    targetRevision: 18.5.0
+    # 2026-12-18: 18.5.0 -> 19.0.0 (app 0.13.5 -> 0.14.0). Rendered diff is the app image
+    # only. 0.14.0 migrates the `openwebui` Yugabyte schema one-way (single replica, so no
+    # mixed-version window); take the ysql dump and the open-webui Longhorn backup first
+    # (homelab-ansible playbooks/k8s-pre-upgrade-backup.yml). RAG_* env names and
+    # /api/v1/tasks are renamed upstream but the old names still work; we set neither.
+    targetRevision: 19.0.0
   syncPolicy:
     automated:
       prune: true
