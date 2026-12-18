@@ -28,7 +28,10 @@ spec:
     # "chart reference and version mismatch: X+upY is not X_upY". Pulling the
     # same OCI artifact directly works (helm maps "+" to "_" itself).
     repoURL: registry.suse.com/rancher/catalog
-    targetRevision: 110.0.4+up0.11.4
+    # 111.0.1+up0.12.1 = webhookVersion in Rancher v2.16.0's build.yaml. 0.12 drops the
+    # cluster-admin ClusterRoleBinding `rancher-webhook` for a scoped ClusterRole +
+    # `rancher-webhook-binding` (prune removes the old binding).
+    targetRevision: 111.0.1+up0.12.1
   syncPolicy:
     automated:
       prune: true

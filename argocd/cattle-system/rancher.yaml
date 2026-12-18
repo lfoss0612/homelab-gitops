@@ -11,8 +11,8 @@ spec:
   source:
     chart: rancher
     helm:
-      # Rancher 2.15 supports Kubernetes 1.36 (chart kube-version < 1.37), so the
-      # old kubeVersion override that 2.14 needed is gone.
+      # Rancher 2.16 supports Kubernetes 1.35-1.37 (chart kube-version < 1.38); the
+      # cluster is on RKE2 v1.36.7. 2.15.4/2.15.5 are Prime-only, not in this repo.
       parameters:
         - name: ingress.ingressClassName
           value: nginx
@@ -55,7 +55,12 @@ spec:
           limits:
             memory: 2560Mi
     repoURL: https://releases.rancher.com/server-charts/latest
-    targetRevision: 2.15.3
+    # 2026-12-18: 2.15.3 -> 2.16.0. The chart now runs rancher/rancher-server plus a
+    # rancher-assets init container (charts copied into an emptyDir); no selector or
+    # RBAC change. Bumped together with rancher-webhook 111.0.1 (what 2.16.0 pins),
+    # system-upgrade-controller 111.0.2 and rancher-monitoring(-crd) 111.0.0, which
+    # all declare rancher-version >= 2.16.
+    targetRevision: 2.16.0
   # The chart injects CATTLE_BOOTSTRAP_PASSWORD into this Deployment via a
   # pre-install/pre-upgrade hook Secret (bootstrap-secret) read back with
   # Helm's `lookup`, which plain template rendering can never reproduce.

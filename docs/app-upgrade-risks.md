@@ -30,7 +30,7 @@ Tiers say the order to upgrade in and how much ceremony to use:
 | `system-upgrade-controller` | 2 | Rancher 2.15 took over this chart; the plan must not drain (Longhorn PDB hangs) |
 | `vllm` | 2 | Local chart (`charts/vllm`); image tag in its `values.yaml`. Parked at 0 replicas by the Rancher UI (Argo ignores `/spec/replicas` from that manager), so a bump does not start it. The GPU is shared with Ollama: keep the fixed `gpuMemoryUtilization` budget and `--no-enable-extensible-kv-cache` (v0.34+ otherwise sizes the KV cache from whatever is free) |
 | `gpu-operator` | 3 | After a driver or kernel change run `nvidia-smi` and check the operator pods and Ollama |
-| `rancher` | 3 | Read the notes for removed ServiceAccounts and bundled charts it takes over; watch the per-node pod limit for a burst of helm-operation pods |
+| `rancher` | 3 | Read the notes for removed ServiceAccounts and bundled charts it takes over; watch the per-node pod limit for a burst of helm-operation pods. Manual sync. A minor bump moves `rancher-webhook` (pinned by Rancher's build.yaml `webhookVersion`), `system-upgrade-controller` and `rancher-monitoring(-crd)` to the next 1xx line in the same PR: those auto-sync at merge, so sync Rancher right after. Restore point: etcd snapshot (`k8s-pre-upgrade-backup.yml -e k8s_prebackup_etcd=true`) |
 | `longhorn` | 3 | Backups first. The engine upgrade comes after the chart: `scripts/longhorn-engine-upgrade.sh` |
 | `yugabyte` | 3 | Logical dump first (`--ysql-dump`); StatefulSet selectors are immutable (`--cascade=orphan` delete) |
 | `mongodb` | 3 | Paused (replicas 0) while MongoDB 8 cannot run on kernel 6.19 or newer; do not unpause by accident |

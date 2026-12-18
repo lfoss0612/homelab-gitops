@@ -23,4 +23,4 @@ spec:
     # "chart reference and version mismatch: X+upY is not X_upY". Pulling the
     # same OCI artifact directly works (helm maps "+" to "_" itself).
     repoURL: registry.suse.com/rancher/catalog
-    targetRevision: 110.0.3+up80.9.1-rancher.24
+    targetRevision: 111.0.0+up80.9.1-rancher.25
