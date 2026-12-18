@@ -25,9 +25,9 @@ spec:
             # Alembic then saw only remove_* ops and refused to boot.
             # backend and frontend are versioned independently upstream --
             # langflowai/langflow-frontend has no 1.12.2 tag (it does have 1.13.x, so as of
-            # 1.13.2 both are in step again).
+            # 1.13.2 both are in step again; both are on 1.14.1 now).
             image:
-              tag: "1.13.2"
+              tag: "1.14.1"
             env:
               - name: LANGFLOW_PORT
                 value: "7860"
@@ -49,7 +49,7 @@ spec:
                     key: password
           frontend:
             image:
-              tag: "1.13.2"
+              tag: "1.14.1"
     repoURL: https://langflow-ai.github.io/langflow-helm-charts
     targetRevision: 0.1.2
   syncPolicy:
