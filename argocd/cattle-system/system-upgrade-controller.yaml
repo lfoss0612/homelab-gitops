@@ -1,5 +1,6 @@
-# Chart version tracks the one Rancher 2.15 installs itself (system-upgrade-controller
-# 110.0.0); Rancher and Argo both render this release, so keep them identical.
+# Chart version tracks the Rancher minor (110.x for 2.15, 111.x for 2.16); Rancher's
+# own management of it is off (CATTLE_FEATURES managed-system-upgrade-controller=false
+# in rancher.yaml), so Argo is the only owner. 111.0.2: controller v0.21.1.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -19,7 +20,7 @@ spec:
         - name: priorityClassName
           value: rancher-critical
     repoURL: https://charts.rancher.io
-    targetRevision: 110.0.0
+    targetRevision: 111.0.2
   syncPolicy:
     automated:
       prune: true
